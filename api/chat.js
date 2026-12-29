@@ -86,8 +86,10 @@ async function callGemini(contents) {
 
 // OpenAI-compatible backups (OpenAI / ChatGPT API, Groq). Used only if their key is set.
 const BACKUPS = [
-  { name: "openai", key: "OPENAI_API_KEY", url: "https://api.openai.com/v1/chat/completions", model: process.env.OPENAI_MODEL || "gpt-4o-mini" },
-  { name: "groq", key: "GROQ_API_KEY", url: "https://api.groq.com/openai/v1/chat/completions", model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile" },
+  { name: "openai", key: "OPENAI_API_KEY", url: "https://api.openai.com/v1/chat/completions",
+    models: process.env.OPENAI_MODEL ? [process.env.OPENAI_MODEL] : ["gpt-6-luna", "gpt-5.4-nano", "gpt-4o-mini"] },
+  { name: "groq", key: "GROQ_API_KEY", url: "https://api.groq.com/openai/v1/chat/completions",
+    models: [process.env.GROQ_MODEL || "llama-3.3-70b-versatile"] },
 ];
 
 async function callBackup(contents) {
@@ -96,18 +98,20 @@ async function callBackup(contents) {
   let lastErr = "no backup configured";
   for (const b of BACKUPS) {
     if (!process.env[b.key]) continue;
+    for (const model of b.models) {
     try {
       const r = await fetch(b.url, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env[b.key]}` },
-        body: JSON.stringify({ model: b.model, messages, temperature: 0.4, max_tokens: 900 }),
+        body: JSON.stringify({ model, messages, max_completion_tokens: 900 }),
         signal: AbortSignal.timeout(20000),
       });
       const data = await r.json().catch(() => ({}));
       const text = data?.choices?.[0]?.message?.content?.trim();
       if (r.ok && text) return text;
-      lastErr = `${b.name}: ${r.status}`;
-    } catch (e) { lastErr = `${b.name}: ${e.name}`; }
+      lastErr = `${b.name}/${model}: ${r.status}`;
+    } catch (e) { lastErr = `${b.name}/${model}: ${e.name}`; }
+    }
   }
   throw new Error(lastErr);
 }
