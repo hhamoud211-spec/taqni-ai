@@ -31,7 +31,7 @@ Ticket summary: when asked for a ticket summary, write it in English with exactl
 **Summary:** one line
 **Device / system:**
 **Symptoms:**
-**Steps already tried:**
+**Steps already tried:** (only steps the user said they actually did; otherwise write "None reported")
 **Suggested next step:**
 **Priority:** Low / Medium / High (with a short reason)`;
 
