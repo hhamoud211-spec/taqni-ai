@@ -8,6 +8,13 @@
 <meta name="description" content="Describe your computer problem in Arabic or English and get clear, safe fix steps. Personal AI project by Hamoud AlSaad.">
 <meta property="og:title" content="Taqni AI | تقني – AI IT support assistant">
 <meta property="og:description" content="Describe your computer problem in Arabic or English. Taqni asks the right questions, gives safe fix steps, and hides your private data before anything reaches the AI.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://taqni-ai.vercel.app/">
+<meta property="og:image" content="https://taqni-ai.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -112,7 +119,7 @@ const PATTERNS = [
   ["PASSWORD", /(?:password|passwd|pass|pwd|كلمة (?:ال)?(?:مرور|سر)|الباسورد|باسورد|الرقم السري)(?:\s+(?:is|was|هي|هو|حقي))?\s*(?:[:=]|\s(?:is|was|هي|هو))\s*\S+/gi, "password"],
   ["EMAIL", /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, "email"],
   ["IP", /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g, "IP address"],
-  ["PHONE", /(?<!\w)(?:\+?966|0)5\d(?:[\s-]?\d){7}(?!\w)/g, "phone number"],
+  ["PHONE", /(?<!\w)(?:\+?966[\s-]?|0)5\d(?:[\s-]?\d){7}(?!\w)/g, "phone number"],
   ["RECOVERY_KEY", /\b\d{6}(?:-\d{6}){7}\b/g, "recovery key"],
   ["ID_NUMBER", /\b[12]\d{9}\b/g, "ID number"],
   ["CARD", /\b(?:\d[ -]?){13,19}\b/g, "card number"],
