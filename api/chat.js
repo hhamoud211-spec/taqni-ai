@@ -61,28 +61,65 @@ function limited(ip) {
 }
 
 async function callGemini(contents) {
+  if (!process.env.GEMINI_API_KEY) throw new Error("no gemini key");
   let lastErr = "";
   for (const model of MODELS) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents,
-        generationConfig: { temperature: 0.4, maxOutputTokens: 900 },
-      }),
-    });
-    const data = await r.json().catch(() => ({}));
-    const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
-    if (r.ok && text) return text;
-    lastErr = `${model}: ${r.status}`;
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents,
+          generationConfig: { temperature: 0.4, maxOutputTokens: 900 },
+        }),
+        signal: AbortSignal.timeout(20000),
+      });
+      const data = await r.json().catch(() => ({}));
+      const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
+      if (r.ok && text) return text;
+      lastErr = `${model}: ${r.status}`;
+    } catch (e) { lastErr = `${model}: ${e.name}`; }
   }
-  throw new Error(lastErr || "no reply");
+  throw new Error(lastErr || "gemini failed");
+}
+
+// OpenAI-compatible backups (OpenAI / ChatGPT API, Groq). Used only if their key is set.
+const BACKUPS = [
+  { name: "openai", key: "OPENAI_API_KEY", url: "https://api.openai.com/v1/chat/completions", model: process.env.OPENAI_MODEL || "gpt-4o-mini" },
+  { name: "groq", key: "GROQ_API_KEY", url: "https://api.groq.com/openai/v1/chat/completions", model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile" },
+];
+
+async function callBackup(contents) {
+  const messages = [{ role: "system", content: SYSTEM_PROMPT },
+    ...contents.map(c => ({ role: c.role === "model" ? "assistant" : "user", content: c.parts[0].text }))];
+  let lastErr = "no backup configured";
+  for (const b of BACKUPS) {
+    if (!process.env[b.key]) continue;
+    try {
+      const r = await fetch(b.url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env[b.key]}` },
+        body: JSON.stringify({ model: b.model, messages, temperature: 0.4, max_tokens: 900 }),
+        signal: AbortSignal.timeout(20000),
+      });
+      const data = await r.json().catch(() => ({}));
+      const text = data?.choices?.[0]?.message?.content?.trim();
+      if (r.ok && text) return text;
+      lastErr = `${b.name}: ${r.status}`;
+    } catch (e) { lastErr = `${b.name}: ${e.name}`; }
+  }
+  throw new Error(lastErr);
+}
+
+async function getReply(contents) {
+  try { return await callGemini(contents); }
+  catch (e) { return await callBackup(contents); }
 }
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
-  if (!process.env.GEMINI_API_KEY) return res.status(500).json({ error: "Server is not configured." });
+  if (!process.env.GEMINI_API_KEY && !process.env.OPENAI_API_KEY && !process.env.GROQ_API_KEY) return res.status(500).json({ error: "Server is not configured." });
 
   const ip = (req.headers["x-forwarded-for"] || "").split(",")[0] || "unknown";
   if (limited(ip)) return res.status(429).json({ error: "Too many messages. Please wait a minute." });
@@ -97,7 +134,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const reply = await callGemini(contents);
+    const reply = await getReply(contents);
     return res.status(200).json({ reply });
   } catch (e) {
     return res.status(503).json({ error: "The AI service is busy right now. Please try again in a moment." });
