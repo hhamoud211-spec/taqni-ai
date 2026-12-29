@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Taqni AI | تقني – IT support assistant</title>
+<meta name="author" content="Hamoud AlSaad">
 <meta name="description" content="Describe your computer problem in Arabic or English and get clear, safe fix steps. Personal AI project by Hamoud AlSaad.">
 <meta property="og:title" content="Taqni AI | تقني – AI IT support assistant">
 <meta property="og:description" content="Describe your computer problem in Arabic or English. Taqni asks the right questions, gives safe fix steps, and hides your private data before anything reaches the AI.">
@@ -20,6 +21,12 @@ header { background: linear-gradient(150deg, var(--navy), var(--navy2)); color:#
 .title { font-weight:800; font-size:20px; letter-spacing:-.3px; }
 .title span { color: var(--sky); font-family: "IBM Plex Sans Arabic"; font-weight:700; }
 .sub { color:#b9c8de; font-size:13.5px; margin-top:2px; }
+.credit { display:inline-block; margin-top:6px; font-size:12.5px; color:#dbe8ff; text-decoration:none; border-bottom:1px dashed rgba(127,179,255,.6); }
+.credit span { white-space: nowrap; display:inline-block; }
+.credit b { color:#fff; font-weight:700; }
+.credit:hover { color:#fff; }
+.msg code { background:#eef3fb; color:#1b4fa0; padding:1px 5px; border-radius:5px; font: 13px ui-monospace, Consolas, monospace; }
+.user code { background: rgba(255,255,255,.2); color:#fff; }
 .badges { margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
 .badge { font-size:11.5px; font-weight:600; color:#d8e6ff; border:1px solid rgba(127,179,255,.4); background:rgba(127,179,255,.1); padding:4px 9px; border-radius:999px; white-space:nowrap; }
 @media (max-width: 640px) { .badges { display:none; } }
@@ -63,6 +70,7 @@ button.send:disabled { opacity:.5; cursor: default; }
     <div>
       <div class="title">Taqni AI <span>| تقني</span></div>
       <div class="sub">Your AI IT support assistant · مساعدك التقني بالذكاء الاصطناعي</div>
+      <a class="credit" href="https://www.linkedin.com/in/hamoud-alsaad" target="_blank" rel="noopener"><span>Created by <b>Hamoud AlSaad</b></span> · <span dir="rtl">من تطوير <b>حمود السعد</b></span></a>
     </div>
     <div class="badges"><span class="badge">🔒 Private data hidden first</span><span class="badge">العربي + English</span></div>
   </div>
@@ -71,6 +79,7 @@ button.send:disabled { opacity:.5; cursor: default; }
 <div id="chat"><div class="cwrap" id="msgs">
   <div class="msg bot intro" dir="auto">
     <h2>Hello! 👋 هلا والله</h2>
+    <p class="fine" style="margin-top:-2px">Taqni was created by Hamoud AlSaad, a Saudi IT support specialist, as a personal AI project.</p>
     <p>Tell me what's wrong with your computer, in Arabic or English. I'll ask a quick question if I need to, then give you safe steps to fix it.</p>
     <p dir="rtl">قول لي وش المشكلة في جهازك، وأعطيك خطوات الحل خطوة خطوة.</p>
     <div class="chips" id="chips">
@@ -100,7 +109,7 @@ button.send:disabled { opacity:.5; cursor: default; }
 <script>
 // Hide private data in the browser, before anything is sent.
 const PATTERNS = [
-  ["PASSWORD", /(?:password|passwd|pass|pwd|كلمة (?:ال)?(?:مرور|سر)|الباسورد|باسورد|الرقم السري)\s*(?:is|هي|هو)?\s*[:=]?\s*\S+/gi, "password"],
+  ["PASSWORD", /(?:password|passwd|pass|pwd|كلمة (?:ال)?(?:مرور|سر)|الباسورد|باسورد|الرقم السري)(?:\s+(?:is|was|هي|هو|حقي))?\s*(?:[:=]|\s(?:is|was|هي|هو))\s*\S+/gi, "password"],
   ["EMAIL", /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, "email"],
   ["IP", /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g, "IP address"],
   ["PHONE", /(?<!\w)(?:\+?966|0)5\d(?:[\s-]?\d){7}(?!\w)/g, "phone number"],
@@ -124,7 +133,7 @@ let history = [], busy = false;
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function render(md) {
   const lines = esc(md).split("\n"); let out = "", list = null;
-  const inline = s => s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\[([A-Z_]+(?:_\d+)?)\]/g, '<span class="ph">[$1]</span>');
+  const inline = s => s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<i>$2</i>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\[([A-Z_]+(?:_\d+)?)\]/g, '<span class="ph">[$1]</span>');
   const close = () => { if (list) { out += `</${list}>`; list = null; } };
   for (const raw of lines) {
     const l = raw.trim();
@@ -175,6 +184,7 @@ ticketBtn.onclick = () => {
   add("user", render("📝 Ticket summary please · اكتب لي ملخص تذكرة"));
   send("Write a ticket summary for my IT team based on our conversation.", { visible: false });
 };
+if (window.innerWidth < 560) input.placeholder = "اكتب مشكلتك هنا… Type here";
 document.getElementById("reset").onclick = () => { history = []; [...msgs.children].slice(1).forEach(n => n.remove()); ticketBtn.disabled = true; };
 </script>
 </body>
