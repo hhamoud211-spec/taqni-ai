@@ -37,7 +37,7 @@ Ticket summary: when asked for a ticket summary, write it in English with exactl
 
 // Server-side redaction, as a second safety net after the browser.
 const PATTERNS = [
-  ["PASSWORD", /(?:password|passwd|pass|pwd|كلمة (?:ال)?(?:مرور|سر)|الباسورد|باسورد|الرقم السري)\s*(?:is|هي|هو)?\s*[:=]?\s*\S+/gi],
+  ["PASSWORD", /(?:password|passwd|pass|pwd|كلمة (?:ال)?(?:مرور|سر)|الباسورد|باسورد|الرقم السري)(?:\s+(?:is|was|هي|هو|حقي))?\s*(?:[:=]|\s(?:is|was|هي|هو))\s*\S+/gi],
   ["EMAIL", /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g],
   ["IP", /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g],
   ["PHONE", /(?<!\w)(?:\+?966|0)5\d(?:[\s-]?\d){7}(?!\w)/g],
