@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taqni AI | تقني – IT support assistant</title>
+<meta name="description" content="Describe your computer problem in Arabic or English and get clear, safe fix steps. Personal AI project by Hamoud AlSaad.">
+<meta property="og:title" content="Taqni AI | تقني – AI IT support assistant">
+<meta property="og:description" content="Describe your computer problem in Arabic or English. Taqni asks the right questions, gives safe fix steps, and hides your private data before anything reaches the AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --navy:#0b1f3a; --navy2:#12345f; --blue:#1b4fa0; --sky:#7fb3ff; --ink:#18212f; --muted:#5d6b80; --line:#e2e8f1; --bg:#f3f6fa; --user:#1b4fa0; --green:#16865a; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin:0; font-family: Inter, "IBM Plex Sans Arabic", system-ui, sans-serif; color:var(--ink); background:var(--bg); display:flex; flex-direction:column; }
+header { background: linear-gradient(150deg, var(--navy), var(--navy2)); color:#fff; padding: 18px 20px 16px; }
+.hwrap { max-width: 820px; margin: 0 auto; display:flex; align-items:center; gap:14px; }
+.logo { width:46px; height:46px; border-radius:14px; background: linear-gradient(145deg, #7fb3ff, #3d7be0); display:grid; place-items:center; font: 800 22px "IBM Plex Sans Arabic", sans-serif; color:#08203f; flex: none; }
+.title { font-weight:800; font-size:20px; letter-spacing:-.3px; }
+.title span { color: var(--sky); font-family: "IBM Plex Sans Arabic"; font-weight:700; }
+.sub { color:#b9c8de; font-size:13.5px; margin-top:2px; }
+.badges { margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+.badge { font-size:11.5px; font-weight:600; color:#d8e6ff; border:1px solid rgba(127,179,255,.4); background:rgba(127,179,255,.1); padding:4px 9px; border-radius:999px; white-space:nowrap; }
+@media (max-width: 640px) { .badges { display:none; } }
+
+#chat { flex:1; overflow-y:auto; padding: 22px 16px 10px; }
+.cwrap { max-width: 820px; margin: 0 auto; display:flex; flex-direction:column; gap:14px; }
+.msg { max-width: 86%; padding: 12px 15px; border-radius: 16px; line-height:1.6; font-size:15px; white-space: normal; word-wrap: break-word; }
+.msg p { margin: 0 0 6px; } .msg p:last-child { margin:0; }
+.msg ol, .msg ul { margin: 4px 0 6px; padding-inline-start: 22px; }
+.msg li { margin: 3px 0; }
+.bot { align-self:flex-start; background:#fff; border:1px solid var(--line); border-start-start-radius: 4px; box-shadow: 0 2px 10px rgba(11,31,58,.05); }
+.user { align-self:flex-end; background: var(--user); color:#fff; border-end-end-radius: 4px; }
+.ph { background: rgba(255,255,255,.22); border-radius:5px; padding: 0 4px; font-weight:600; }
+.bot .ph { background:#e8f0ff; color: var(--blue); }
+.privacy { align-self:flex-end; font-size:12px; color: var(--green); margin-top:-8px; font-weight:600; }
+.typing { display:inline-flex; gap:4px; } .typing i { width:7px; height:7px; border-radius:50%; background:#9aaccc; animation: b 1s infinite; } .typing i:nth-child(2){animation-delay:.15s} .typing i:nth-child(3){animation-delay:.3s}
+@keyframes b { 0%,80%,100% { opacity:.3; transform: translateY(0);} 40% { opacity:1; transform: translateY(-3px);} }
+.intro h2 { margin:0 0 6px; font-size:18px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.chip { border:1px solid var(--line); background:#f7f9fc; color:var(--ink); padding:8px 12px; border-radius:999px; font: 500 13.5px Inter, "IBM Plex Sans Arabic", sans-serif; cursor:pointer; }
+.chip:hover { border-color: var(--sky); background:#eef4ff; }
+
+.composer { border-top:1px solid var(--line); background:#fff; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
+.kwrap { max-width: 820px; margin: 0 auto; }
+.row { display:flex; gap:8px; align-items:flex-end; }
+textarea { flex:1; resize:none; max-height: 140px; min-height: 48px; border:1px solid var(--line); border-radius: 14px; padding: 12px 14px; font: 15px/1.45 Inter, "IBM Plex Sans Arabic", sans-serif; color:var(--ink); background:#f9fbfd; }
+textarea:focus { outline: 2px solid var(--sky); border-color: transparent; background:#fff; }
+button.send { height:48px; padding: 0 18px; border:0; border-radius: 14px; background: var(--blue); color:#fff; font: 700 15px Inter, sans-serif; cursor:pointer; }
+button.send:disabled { opacity:.5; cursor: default; }
+.tools { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px; flex-wrap:wrap; }
+.tools button { border:1px solid var(--line); background:#fff; border-radius:10px; padding:6px 11px; font: 600 13px Inter, "IBM Plex Sans Arabic", sans-serif; color: var(--blue); cursor:pointer; }
+.tools button:disabled { opacity:.45; cursor: default; }
+.fine { font-size: 12px; color: var(--muted); }
+.fine a { color: var(--blue); text-decoration:none; font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="logo">ت</div>
+    <div>
+      <div class="title">Taqni AI <span>| تقني</span></div>
+      <div class="sub">Your AI IT support assistant · مساعدك التقني بالذكاء الاصطناعي</div>
+    </div>
+    <div class="badges"><span class="badge">🔒 Private data hidden first</span><span class="badge">العربي + English</span></div>
+  </div>
+</header>
+
+<div id="chat"><div class="cwrap" id="msgs">
+  <div class="msg bot intro" dir="auto">
+    <h2>Hello! 👋 هلا والله</h2>
+    <p>Tell me what's wrong with your computer, in Arabic or English. I'll ask a quick question if I need to, then give you safe steps to fix it.</p>
+    <p dir="rtl">قول لي وش المشكلة في جهازك، وأعطيك خطوات الحل خطوة خطوة.</p>
+    <div class="chips" id="chips">
+      <button class="chip">My laptop is asking for a BitLocker recovery key</button>
+      <button class="chip" dir="rtl">اللابتوب صار بطيء مرة</button>
+      <button class="chip">Outlook stopped receiving emails</button>
+      <button class="chip" dir="rtl">الطابعة ما تطبع والأوامر معلقة</button>
+      <button class="chip">VPN is stuck on "connecting"</button>
+    </div>
+  </div>
+</div></div>
+
+<div class="composer"><div class="kwrap">
+  <div class="row">
+    <textarea id="input" rows="1" dir="auto" placeholder="Describe your problem · اكتب مشكلتك"></textarea>
+    <button class="send" id="send">Send</button>
+  </div>
+  <div class="tools">
+    <div style="display:flex; gap:6px; flex-wrap:wrap">
+      <button id="ticket" disabled>📝 Ticket summary · ملخص تذكرة</button>
+      <button id="reset">↺ New chat</button>
+    </div>
+    <div class="fine">Built by <a href="https://www.linkedin.com/in/hamoud-alsaad" target="_blank">Hamoud AlSaad</a> on Gemini · Personal project · Never share passwords</div>
+  </div>
+</div></div>
+
+<script>
+// Hide private data in the browser, before anything is sent.
+const PATTERNS = [
+  ["PASSWORD", /(?:password|passwd|pass|pwd|كلمة (?:ال)?(?:مرور|سر)|الباسورد|باسورد|الرقم السري)\s*(?:is|هي|هو)?\s*[:=]?\s*\S+/gi, "password"],
+  ["EMAIL", /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, "email"],
+  ["IP", /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g, "IP address"],
+  ["PHONE", /(?<!\w)(?:\+?966|0)5\d(?:[\s-]?\d){7}(?!\w)/g, "phone number"],
+  ["RECOVERY_KEY", /\b\d{6}(?:-\d{6}){7}\b/g, "recovery key"],
+  ["ID_NUMBER", /\b[12]\d{9}\b/g, "ID number"],
+  ["CARD", /\b(?:\d[ -]?){13,19}\b/g, "card number"],
+  ["HOST", /\b(?:[A-Z]{2,5}-){1,2}[A-Z0-9]{3,8}\b|\b(?:PC|LT|WS|DT)\d{4,}\b/g, "device name"],
+];
+function redact(text) {
+  const hidden = [];
+  for (const [kind, re, label] of PATTERNS) {
+    text = text.replace(re, () => { hidden.push(label); return `[${kind}]`; });
+  }
+  return { text, hidden };
+}
+
+const msgs = document.getElementById("msgs"), chat = document.getElementById("chat");
+const input = document.getElementById("input"), sendBtn = document.getElementById("send"), ticketBtn = document.getElementById("ticket");
+let history = [], busy = false;
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function render(md) {
+  const lines = esc(md).split("\n"); let out = "", list = null;
+  const inline = s => s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\[([A-Z_]+(?:_\d+)?)\]/g, '<span class="ph">[$1]</span>');
+  const close = () => { if (list) { out += `</${list}>`; list = null; } };
+  for (const raw of lines) {
+    const l = raw.trim();
+    let m;
+    if ((m = l.match(/^(\d+)[.)]\s+(.*)/))) { if (list !== "ol") { close(); out += "<ol>"; list = "ol"; } out += `<li>${inline(m[2])}</li>`; }
+    else if ((m = l.match(/^[-*•]\s+(.*)/))) { if (list !== "ul") { close(); out += "<ul>"; list = "ul"; } out += `<li>${inline(m[1])}</li>`; }
+    else if (!l) { close(); }
+    else { close(); out += `<p>${inline(l.replace(/^#+\s*/, ""))}</p>`; }
+  }
+  close(); return out;
+}
+function add(role, html, dir = "auto") {
+  const d = document.createElement("div");
+  d.className = "msg " + (role === "user" ? "user" : "bot"); d.dir = dir; d.innerHTML = html;
+  msgs.appendChild(d); chat.scrollTop = chat.scrollHeight; return d;
+}
+function note(text) { const d = document.createElement("div"); d.className = "privacy"; d.textContent = text; msgs.appendChild(d); }
+
+async function send(text, { visible = true } = {}) {
+  text = text.trim(); if (!text || busy) return;
+  busy = true; sendBtn.disabled = true; ticketBtn.disabled = true;
+  const r = redact(text);
+  if (visible) {
+    add("user", render(r.text));
+    if (r.hidden.length) note(`🔒 Hidden before sending: ${[...new Set(r.hidden)].join(", ")}`);
+  }
+  history.push({ role: "user", text: r.text });
+  const wait = add("bot", '<span class="typing"><i></i><i></i><i></i></span>');
+  try {
+    const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.reply) throw new Error(data.error || "Something went wrong. Please try again.");
+    wait.innerHTML = render(data.reply);
+    history.push({ role: "assistant", text: data.reply });
+  } catch (e) {
+    wait.innerHTML = `<p>⚠️ ${esc(e.message)}</p>`;
+    history.pop();
+  }
+  busy = false; sendBtn.disabled = false; ticketBtn.disabled = history.length < 2;
+  chat.scrollTop = chat.scrollHeight;
+}
+
+sendBtn.onclick = () => { const t = input.value; input.value = ""; input.style.height = ""; send(t); };
+input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendBtn.click(); } });
+input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 140) + "px"; });
+document.querySelectorAll(".chip").forEach(c => c.onclick = () => send(c.textContent));
+ticketBtn.onclick = () => {
+  add("user", render("📝 Ticket summary please · اكتب لي ملخص تذكرة"));
+  send("Write a ticket summary for my IT team based on our conversation.", { visible: false });
+};
+document.getElementById("reset").onclick = () => { history = []; [...msgs.children].slice(1).forEach(n => n.remove()); ticketBtn.disabled = true; };
+</script>
+</body>
+</html>
